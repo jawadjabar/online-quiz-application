@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Online Quiz Application</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+</head>
+
+<body>
+
+    <!-- ============================================================
+    APP CONTAINER
+    ============================================================ -->
+    <div id="app" class="app" role="main">
+
+        <!-- ============================================================
+        HEADER
+        ============================================================ -->
+        <header class="app-header" role="banner">
+            <div class="header-inner">
+                <div class="logo">
+                    <i class="fas fa-brain" aria-hidden="true"></i>
+                    <span>QuizMaster</span>
+                </div>
+                <div class="header-actions">
+                    <!-- Dark Mode Toggle -->
+                    <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+                        <i class="fas fa-moon" id="themeIcon" aria-hidden="true"></i>
+                    </button>
+                    <!-- Fullscreen Toggle -->
+                    <button id="fullscreenToggle" class="fullscreen-toggle" aria-label="Toggle fullscreen" title="Toggle fullscreen">
+                        <i class="fas fa-expand" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- ============================================================
+        MAIN CONTENT
+        ============================================================ -->
+        <main class="app-main">
+
+            <!-- ============================================================
+            SCREEN: WELCOME
+            ============================================================ -->
+            <section id="welcomeScreen" class="screen welcome-screen active" aria-label="Welcome screen">
+                <div class="welcome-card glass-card">
+                    <div class="welcome-icon">
+                        <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                    </div>
+                    <h1 class="welcome-title">Online Quiz Application</h1>
+                    <p class="welcome-subtitle">Test your programming knowledge. Challenge yourself!</p>
+
+                    <div class="welcome-stats">
+                        <div class="stat-item">
+                            <span class="stat-icon"><i class="fas fa-question-circle" aria-hidden="true"></i></span>
+                            <span class="stat-label">Questions</span>
+                            <span class="stat-value" id="totalQuestionsDisplay">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-icon"><i class="fas fa-check-circle" aria-hidden="true"></i></span>
+                            <span class="stat-label">Passing Score</span>
+                            <span class="stat-value" id="passingScoreDisplay">60%</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-icon"><i class="fas fa-clock" aria-hidden="true"></i></span>
+                            <span class="stat-label">Time Limit</span>
+                            <span class="stat-value" id="timeLimitDisplay">10:00</span>
+                        </div>
+                    </div>
+
+                    <!-- Best Score -->
+                    <div class="best-score-display" id="bestScoreDisplay">
+                        <i class="fas fa-trophy" aria-hidden="true"></i>
+                        <span>Best Score: <strong id="bestScoreValue">—</strong></span>
+                    </div>
+
+                    <div class="welcome-instructions">
+                        <h3><i class="fas fa-list-check" aria-hidden="true"></i> Instructions</h3>
+                        <ul>
+                            <li><i class="fas fa-circle-check" aria-hidden="true"></i> Answer all <span id="instructionsTotal">0</span> multiple-choice questions.</li>
+                            <li><i class="fas fa-circle-check" aria-hidden="true"></i> Select one option per question.</li>
+                            <li><i class="fas fa-circle-check" aria-hidden="true"></i> Use <strong>Previous</strong> / <strong>Next</strong> to navigate.</li>
+                            <li><i class="fas fa-circle-check" aria-hidden="true"></i> Quiz auto-submits when the timer reaches zero.</li>
+                            <li><i class="fas fa-circle-check" aria-hidden="true"></i> Score <strong><span id="instructionsPassing">60</span>%</strong> or higher to pass.</li>
+                        </ul>
+                    </div>
+
+                    <button id="startQuizBtn" class="btn btn-primary btn-start">
+                        <i class="fas fa-play" aria-hidden="true"></i> Start Quiz
+                    </button>
+                </div>
+            </section>
+
+            <!-- ============================================================
+            SCREEN: QUIZ
+            ============================================================ -->
+            <section id="quizScreen" class="screen quiz-screen" aria-label="Quiz screen" hidden>
+                <div class="quiz-container">
+                    <!-- Quiz Header: Progress + Timer -->
+                    <div class="quiz-header">
+                        <div class="quiz-progress-info">
+                            <span class="question-counter" id="questionCounter">Question 1 of 20</span>
+                            <span class="category-badge" id="categoryBadge">HTML</span>
+                            <span class="difficulty-badge" id="difficultyBadge">Easy</span>
+                        </div>
+                        <div class="quiz-timer" id="quizTimer">
+                            <i class="fas fa-clock" aria-hidden="true"></i>
+                            <span id="timerDisplay">10:00</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-track">
+                            <div class="progress-bar-fill" id="progressFill" style="width: 0%;" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        <span class="progress-percentage" id="progressPercentage">0%</span>
+                    </div>
+
+                    <!-- Question Card -->
+                    <div class="question-card glass-card">
+                        <div class="question-text" id="questionText">
+                            Loading question...
+                        </div>
+                        <div class="options-list" id="optionsContainer">
+                            <!-- Options rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Navigation Buttons -->
+                    <div class="quiz-navigation">
+                        <button id="prevBtn" class="btn btn-secondary" disabled>
+                            <i class="fas fa-arrow-left" aria-hidden="true"></i> Previous
+                        </button>
+                        <button id="nextBtn" class="btn btn-primary">
+                            Next <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                        <button id="submitBtn" class="btn btn-success" hidden>
+                            <i class="fas fa-check" aria-hidden="true"></i> Submit Quiz
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================
+            SCREEN: RESULTS
+            ============================================================ -->
+            <section id="resultScreen" class="screen result-screen" aria-label="Results screen" hidden>
+                <div class="result-container glass-card">
+                    <div class="result-header">
+                        <div class="result-icon" id="resultIcon">
+                            <i class="fas fa-trophy" aria-hidden="true"></i>
+                        </div>
+                        <h2 class="result-title" id="resultTitle">Quiz Complete!</h2>
+                        <p class="result-message" id="resultMessage">Great job!</p>
+                    </div>
+
+                    <!-- Score Circle -->
+                    <div class="score-circle-container">
+                        <div class="score-circle" id="scoreCircle">
+                            <canvas id="scoreCanvas" width="200" height="200" aria-label="Score chart"></canvas>
+                            <div class="score-text">
+                                <span class="score-percentage" id="scorePercentage">0%</span>
+                                <span class="score-label">Score</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Result Stats -->
+                    <div class="result-stats">
+                        <div class="stat-box">
+                            <span class="stat-box-icon"><i class="fas fa-list" aria-hidden="true"></i></span>
+                            <span class="stat-box-label">Total</span>
+                            <span class="stat-box-value" id="resultTotal">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-box-icon"><i class="fas fa-check" aria-hidden="true"></i></span>
+                            <span class="stat-box-label">Correct</span>
+                            <span class="stat-box-value correct" id="resultCorrect">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-box-icon"><i class="fas fa-times" aria-hidden="true"></i></span>
+                            <span class="stat-box-label">Wrong</span>
+                            <span class="stat-box-value wrong" id="resultWrong">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-box-icon"><i class="fas fa-minus" aria-hidden="true"></i></span>
+                            <span class="stat-box-label">Unanswered</span>
+                            <span class="stat-box-value unanswered" id="resultUnanswered">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Pass / Fail -->
+                    <div class="result-pass-fail" id="resultPassFail">
+                        <span class="pass-badge" id="passBadge">✅ Passed</span>
+                    </div>
+
+                    <!-- Review Answers Toggle -->
+                    <button id="toggleReviewBtn" class="btn btn-secondary btn-review-toggle">
+                        <i class="fas fa-eye" aria-hidden="true"></i> Review Answers
+                    </button>
+
+                    <!-- Review Answers -->
+                    <div class="review-container" id="reviewContainer" hidden>
+                        <h3>Answer Review</h3>
+                        <div id="reviewList" class="review-list">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="result-actions">
+                        <button id="restartBtn" class="btn btn-primary">
+                            <i class="fas fa-rotate-right" aria-hidden="true"></i> Play Again
+                        </button>
+                        <button id="printResultBtn" class="btn btn-secondary">
+                            <i class="fas fa-print" aria-hidden="true"></i> Print
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- ============================================================
+        FOOTER
+        ============================================================ -->
+        <footer class="app-footer" role="contentinfo">
+            <p>&copy; 2026 <strong>QuizMaster</strong> — Built with <i class="fas fa-heart" aria-hidden="true" style="color: #ff6b6b;"></i></p>
+        </footer>
+    </div>
+
+    <!-- ============================================================
+    CONFIRMATION MODAL
+    ============================================================ -->
+    <div id="confirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h3 id="modalTitle"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> Submit Quiz?</h3>
+                <button id="modalCloseBtn" class="modal-close" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>You have <strong id="modalUnansweredCount">0</strong> unanswered question(s).</p>
+                <p>Are you sure you want to submit your quiz?</p>
+            </div>
+            <div class="modal-footer">
+                <button id="modalCancelBtn" class="btn btn-secondary">Cancel</button>
+                <button id="modalConfirmBtn" class="btn btn-success">Yes, Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================
+    JAVASCRIPT (ES6 Modules)
+    ============================================================ -->
+    <script type="module" src="js/app.js"></script>
+
+</body>
+</html>
